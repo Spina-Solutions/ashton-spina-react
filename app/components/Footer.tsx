@@ -1,4 +1,4 @@
-import { EMAIL, contactLinks } from "../content/links.js";
+import { EMAIL, contactLinks, partnerLinks } from "../content/links.js";
 import { featuredProjects } from "../content/projects.js";
 import type { ExternalLink } from "../content/links.js";
 
@@ -28,12 +28,13 @@ export function Footer() {
               Say hello
             </a>
           </div>
-          <div className="grid grid-cols-2 gap-6 text-sm">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 text-sm">
             <FooterColumn title="Site" links={SITE_LINKS} />
             <FooterColumn
               title="Elsewhere"
               links={[...contactLinks, ...liveProjects.map((p) => ({ label: p.name, href: p.href }))]}
             />
+            <FooterColumn title="Partners" links={partnerLinks} />
           </div>
         </div>
         <div className="mt-10 flex flex-col sm:flex-row justify-between gap-2 text-xs opacity-50">

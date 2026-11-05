@@ -11,6 +11,10 @@ export const contactLinks: ExternalLink[] = [
   { label: "GitHub", href: "https://github.com/spina-a-d" },
 ];
 
+export const partnerLinks: ExternalLink[] = [
+  { label: "Keith's Classroom", href: "https://www.keithsclassroom.com/" },
+];
+
 export const socialLinks: ExternalLink[] = [
   { label: "Instagram", href: "https://instagram.com/ashtonspina" },
   { label: "TikTok", href: "https://tiktok.com/@ashtonspina" },
