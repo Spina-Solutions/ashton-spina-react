@@ -11,6 +11,81 @@ export interface Article {
 
 export const mediaItems: Article[] = [
   {
+    id: 'dont-put-the-answer-in-the-title',
+    title: "Don't Put the Answer in the Title",
+    excerpt: 'We took the salary figure out of the page titles on half our salary pages. Their click rate nearly doubled. What that says about winning clicks when search results answer for you.',
+    date: '2026-12-10',
+    readTime: '6 min read',
+    category: 'article',
+    content: `# Don't Put the Answer in the Title
+
+Search results increasingly answer the question themselves. Google pulls a number into a snippet, an AI summary sums up three pages in a paragraph, and the searcher never needs to visit any of them. If your page exists to answer a factual question, that is a real problem: the better your answer, the easier it is to lift.
+
+I ran into this on [JobCrawls](https://www.jobcrawls.com), the Finnish job search I build. We have a salary page for about a thousand jobs, such as [what a nurse earns in Finland](https://www.jobcrawls.com/fi/palkka/sairaanhoitaja). They rank on Google's first page for many "X palkka" ("X salary") searches, usually around position 9. Almost nobody clicked them.
+
+So we ran a test. The result was clear, and it went against what I expected.
+
+## The obvious idea that didn't work
+
+In October we put the median salary straight into the page title: "Sairaanhoitaja palkka 2026: mediaani 3 850 €/kk" (nurse salary 2026: median €3,850 a month). The logic seemed sound. A concrete number shows the searcher that this page has the answer, so they click it.
+
+They didn't. Before the figure, the salary pages got 0.36% of their impressions as clicks. With it, about 0.28%. The rest of our site gets 1.0% to 1.5% at the same positions.
+
+Then I noticed a competitor ranking above us with a title like "Palkka: Lähihoitaja (2026)". It says the page has the number and doesn't show it. That suggested the opposite story: **the number in the title answers the question, and the searcher leaves happy without clicking.**
+
+## The test
+
+Google shows one title per page, so you can't split visitors the way a normal A/B test does. You have to split pages. We took every Finnish salary page and assigned each one to a group by a hash of its URL. The groups stayed fixed for the whole test:
+
+- **With the figure (control):** "Hammashoitaja palkka 2026: mediaani 2 990 €/kk"
+- **Without the figure:** "Hammashoitaja palkka 2026"
+
+Only the title changed. The meta description, the page and the structured data were identical, and the description still stated the median in both groups.
+
+Two things made this harder than it sounds.
+
+**The groups were not equal to begin with.** Splitting pages means the two halves hold different jobs with different demand. Before the test, the "with figure" half already had the higher click rate (0.26% against 0.17%), mostly because more of its pages ranked in positions 4 to 6. Comparing the halves head to head afterwards would have credited the figure with a difference that was there all along. So we compared each half with its own past instead, and looked at the difference between those two changes (a difference-in-differences).
+
+**Google takes time to notice a new title.** It only shows the new title after it recrawls the page. We checked 60 pages with Google's URL Inspection tool four days in. The busiest pages had mostly been recrawled within about two days, but quiet ones took up to a month. We skipped the first week of data and wrote the whole analysis plan down before any results came in, so we couldn't tune it to the answer.
+
+## The result
+
+Over the 21-day test window, against the 28 days before it (Google Search Console data):
+
+- **Pages that lost the figure** went from 0.17% to 0.31% click rate.
+- **Pages that kept it** went from 0.26% to 0.25%.
+
+That is a gain of 0.15 percentage points for dropping the figure. Clicks cluster on a few pages, so we put an interval on it by resampling pages 10,000 times. The 95% interval was +0.04 to +0.27 points, which doesn't include zero. Neither group moved in the rankings any differently from the other, so this is a click rate effect, not a ranking effect. It held when we kept only pages that had data in both periods. A week later, with 28 days of data, the gap was the same size.
+
+In plain terms, the page that held back the number got clicked noticeably more often from the same position.
+
+One more lesson, against myself: when I first looked at the numbers again a week later, I compared the two halves head to head and called the result "borderline". That is exactly the comparison the plan ruled out. Write the plan down, then follow it.
+
+## What this says about winning clicks when results answer for you
+
+We now use the shorter title on every salary page, in all three languages. Here is what I take from it, beyond salary pages.
+
+**1. Your title is a promise, not the delivery.** If the title answers the question completely, you've written the search result's job, not yours. Tell the searcher that the answer is on your page and that it is current ("2026"), and leave the reason to click intact.
+
+**2. Give people what a summary can't carry.** A single median fits in a sentence, so a snippet or an AI summary can lift it. The spread from junior to senior pay, pay by city, take-home pay after tax and the open jobs paying it can't be squeezed into a line. That's the part worth a visit, and it's what the page should lead with once people arrive.
+
+**3. Being cited isn't the same as being visited.** AI summaries reward pages that state facts clearly, and that's worth doing: a cited source builds trust and earns links. But the fact that gets quoted is the fact nobody needs to click for. Expect pure fact pages to earn fewer clicks over time, and build the page around the parts that need the visit.
+
+**4. Test on your own pages, and test properly.** A page-level test needs:
+- page groups that stay fixed for the whole test
+- a comparison with each group's own past, not with the other group
+- enough time for the search engine to recrawl
+- an interval that accounts for clicks clustering on a few pages
+
+Our first idea sounded right, and the data said the opposite.
+
+**5. Small rates, real stakes.** A 0.15 point change looks tiny. On pages that get roughly 85,000 Google impressions a month between them, it adds up to more than a hundred extra visits a month. It cost only a title change.
+
+Our salary pages still trail the rest of the site at the same positions, so this is one step, not the fix. The next title test is already planned.
+
+If you're running a marketplace or a content site and want a second pair of eyes on this kind of question, I do this through my [consulting](/consulting) work.`,
+  },
+  {
     id: 'ontario-city-problem',
     title: 'Ontario\'s City Problem',
     excerpt: 'Exploring the challenges facing urban development in Ontario and potential solutions for sustainable growth.',

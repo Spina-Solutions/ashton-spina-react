@@ -164,7 +164,7 @@ for (const article of mediaItems.filter((m) => m.category === "article")) {
   cards[`article-${article.id}`] = page(`
 <div class="t ink" style="height:574px;display:flex;flex-direction:column;justify-content:center;padding:56px">
   <div class="lbl">Writing · ${esc(article.readTime)}</div>
-  <div class="big" style="font-size:104px;margin-top:24px;max-width:1000px">${esc(article.title)}</div>
+  <div class="big" style="font-size:${article.title.length > 24 ? 84 : 104}px;margin-top:24px;max-width:820px">${esc(article.title)}</div>
   <div style="font-size:26px;opacity:.72;margin-top:28px;max-width:860px;line-height:1.35">${esc(article.excerpt)}</div>
   ${brand("left:56px;bottom:44px")}
   <div style="position:absolute;right:-60px;top:-60px;width:300px;height:300px;border-radius:80px;background:${C.coral};transform:rotate(18deg)"></div>
