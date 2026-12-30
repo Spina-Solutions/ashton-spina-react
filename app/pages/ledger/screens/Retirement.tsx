@@ -3,13 +3,12 @@ import { Folio, Panel, Smallcaps, Stat } from "../primitives.js";
 import type { Derived, LedgerState } from "../state.js";
 import type { PensionAccount } from "../data.js";
 
-const currentYear = 2026;
-const ashtonBirthYear = 1997;
-const mariaBirthYear = 1997;
+const currentYear = new Date().getFullYear();
 const retirementAge = 65;
 
-function yearsToRetirement(birthYear: number) {
-  return retirementAge - (currentYear - birthYear);
+/** Without a birth year the projection starts at 65: nothing is assumed. */
+function yearsToRetirement(birthYear: number | null) {
+  return birthYear === null ? 0 : Math.max(0, retirementAge - (currentYear - birthYear));
 }
 
 function projectBalance(bal: number, monthlyContrib: number, years: number, growthRate = 0.05): number {
@@ -21,17 +20,18 @@ function projectBalance(bal: number, monthlyContrib: number, years: number, grow
 }
 
 export function Retirement({ state, d }: { state: LedgerState; d: Derived }) {
-  const { pensions, setPensions } = state;
+  const { pensions, setPensions, profile } = state;
+  const { ashton: ashtonBirthYear, partner: mariaBirthYear } = profile.birthYears;
+  const age = (birthYear: number | null) => birthYear === null ? "Add under Inputs" : currentYear - birthYear;
   const [targetMonthlyIncome, setTargetMonthlyIncome] = useState(4000);
   const [returnRate, setReturnRate] = useState(5);
   const [inflationRate, setInflationRate] = useState(2);
 
   const aYears = yearsToRetirement(ashtonBirthYear);
-  const mYears = yearsToRetirement(mariaBirthYear);
 
   // FI number = 25x annual expenses (4% SWR)
   const fiNumber = d.hhBurn * 12 * 25;
-  const fiProgress = d.totalAssets / fiNumber * 100;
+  const fiProgress = fiNumber > 0 ? d.totalAssets / fiNumber * 100 : 0;
 
   // Project investable assets to retirement
   const realReturn = (returnRate - inflationRate) / 100;
@@ -117,15 +117,15 @@ export function Retirement({ state, d }: { state: LedgerState; d: Derived }) {
             <div className="italic mt-md" style={{ fontSize: 12, color: "var(--ink-3)" }}>
               {retirementGap <= 0
                 ? `Projections suggest you're on track. Portfolio alone covers target at ${(swrMonthlyIncome / targetMonthlyIncome * 100).toFixed(0)}%.`
-                : `Additional saving of €${Math.round(retirementGap / 0.04 * 12 / (aYears * 12)).toLocaleString()}/mo would close the gap.`}
+                : `Additional saving of €${Math.round(retirementGap / 0.04 * 12 / (Math.max(1, aYears) * 12)).toLocaleString()}/mo would close the gap.`}
             </div>
           </Panel>
 
           <Panel title="Timeline" meta={`${aYears} years to 65`}>
             <table className="table">
               <tbody>
-                <tr><td>Ashton age now</td><td className="num">{currentYear - ashtonBirthYear}</td></tr>
-                <tr><td>Maria age now</td><td className="num">{currentYear - mariaBirthYear}</td></tr>
+                <tr><td>Ashton age now</td><td className="num">{age(ashtonBirthYear)}</td></tr>
+                <tr><td>Maria age now</td><td className="num">{age(mariaBirthYear)}</td></tr>
                 <tr><td>Target retirement age</td><td className="num">{retirementAge}</td></tr>
                 <tr><td>Years to Ashton&apos;s 65</td><td className="num">{aYears}</td></tr>
                 <tr className="subtotal"><td>Current investable assets</td><td className="num">€{Math.round(d.brokerageAssets + d.liquidAssets).toLocaleString()}</td></tr>

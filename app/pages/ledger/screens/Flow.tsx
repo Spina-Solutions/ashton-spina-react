@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Folio, LedgerModal, Panel, Smallcaps } from "../primitives.js";
-import { BUSINESS, CATEGORIES, deriveBiz } from "../data.js";
+import { CATEGORIES, ashtonGrossSalary, deriveBiz } from "../data.js";
 import type { Expense } from "../data.js";
 import type { Derived, LedgerState } from "../state.js";
 
@@ -15,9 +15,10 @@ export function Flow({ state, d }: { state: LedgerState; d: Derived }) {
   const mult = state.amtPeriod === "annual" ? 12 : 1;
   const periodLabel = state.amtPeriod === "annual" ? "/yr" : "/mo";
 
+  const grossSalary = ashtonGrossSalary(state.income, tax);
   const biz = {
     monthlyRevenue: bizRevenue, costs: bizCosts,
-    grossSalary: BUSINESS.grossSalary, dividendMonthly: state.income.ashton.dividend,
+    grossSalary, dividendMonthly: state.income.ashton.dividend,
   };
   const b = deriveBiz(biz, tax);
 
@@ -38,7 +39,7 @@ export function Flow({ state, d }: { state: LedgerState; d: Derived }) {
   const [fullscreen, setFullscreen] = useState(false);
 
   const svgProps: FullFlowProps = {
-    bizRevenue: bizRevenue * mult, bizCostTotal: b.opCosts * mult, grossSalary: BUSINESS.grossSalary * mult,
+    bizRevenue: bizRevenue * mult, bizCostTotal: b.opCosts * mult, grossSalary: grossSalary * mult,
     salaryTax: b.salaryTax * mult, netSalary: b.netSalary * mult,
     preTaxProfit: b.preTaxProfit * mult, corpTax: b.corpTax * mult, afterCorp: b.afterCorp * mult,
     dividendGross: b.dividendGross * mult, dividendTax: b.dividendTax * mult, dividendNet: b.dividendNet * mult,
@@ -90,7 +91,7 @@ export function Flow({ state, d }: { state: LedgerState; d: Derived }) {
               <tbody>
                 <tr><td>Gross revenue</td><td className="num">€{Math.round(bizRevenue * mult).toLocaleString()}</td></tr>
                 <tr><td className="italic">Operating costs</td><td className="num neg">−€{Math.round(b.opCosts * mult).toLocaleString()}</td></tr>
-                <tr><td className="italic">Gross salary booked to Ashton</td><td className="num neg">−€{Math.round(BUSINESS.grossSalary * mult).toLocaleString()}</td></tr>
+                <tr><td className="italic">Gross salary booked to Ashton</td><td className="num neg">−€{Math.round(grossSalary * mult).toLocaleString()}</td></tr>
                 <tr><td className="italic" style={{ paddingLeft: 20 }}>→ Salary tax ({(tax.salaryTaxRate * 100).toFixed(1)}%) to state</td><td className="num neg">−€{Math.round(b.salaryTax * mult).toLocaleString()}</td></tr>
                 <tr><td className="italic" style={{ paddingLeft: 20 }}>→ Net salary to Ashton</td><td className="num">€{Math.round(b.netSalary * mult).toLocaleString()}</td></tr>
                 <tr className="subtotal"><td>Pre-tax profit</td><td className="num">€{Math.round(b.preTaxProfit * mult).toLocaleString()}</td></tr>

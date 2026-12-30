@@ -2,6 +2,7 @@
 import "source-map-support/register";
 import * as cdk from "aws-cdk-lib";
 import { VikeStack } from "../lib/vike-stack";
+import { ServerLogsStack } from "../lib/server-logs-stack";
 
 import * as certificatemanager from "aws-cdk-lib/aws-certificatemanager";
 import * as route53 from "aws-cdk-lib/aws-route53";
@@ -66,7 +67,17 @@ const mainStack = new VikeStack(app, `VikeStack-${stackNameSuffix}`, {
 if (usEast1Stack) {
   mainStack.addDependency(usEast1Stack);
 }
+
+// CloudFront's request log can only be set up from us-east-1
+const serverLogsStack = new ServerLogsStack(app, `VikeStack-Logs-${stackNameSuffix}`, {
+  env: { account: env.account, region: "us-east-1" },
+  crossRegionReferences: true,
+  distributionId: mainStack.distributionId,
+  bucketName: mainStack.serverLogsBucketName,
+});
+serverLogsStack.addDependency(mainStack);
 app.synth();
+
 function loadCertificate(stack: cdk.Stack, stackConfig: CustomStackProps): certificatemanager.ICertificate | undefined {
   const { domainName, subDomain, certificate, hostedZone } = stackConfig;
   if (typeof certificate === "string") {

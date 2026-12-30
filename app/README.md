@@ -1,7 +1,7 @@
 Generated with [vike.dev/new](https://vike.dev/new) ([version 462](https://www.npmjs.com/package/create-vike/v/0.0.462)) using this command:
 
 ```sh
-npm create vike@latest --- --react --tailwindcss --ts-rest --hono --google-analytics --aws --prettier --sentry
+npm create vike@latest --- --react --tailwindcss --ts-rest --hono --aws --prettier
 ```
 
 ## Contents
@@ -15,7 +15,7 @@ npm create vike@latest --- --react --tailwindcss --ts-rest --hono --google-analy
   * [SSR](#ssr)
   * [HTML Streaming](#html-streaming)
 
-* [Sentry Browser / Error Tracking & Performance Monitoring](#sentry-browser--error-tracking--performance-monitoring)
+* [Errors, statistics and recordings](#errors-statistics-and-recordings)
 
 * [*AWS CDK Deployment*](#aws-cdk-deployment)
 
@@ -65,24 +65,9 @@ SSR is enabled by default. You can [disable it](https://vike.dev/ssr) for all yo
 
 You can enable/disable [HTML streaming](https://vike.dev/stream) for all your pages, or only for some pages while still using it for others.
 
-## Sentry Browser / Error Tracking & Performance Monitoring
+## Errors, statistics and recordings
 
-This app is integrated with [Sentry](https://sentry.io) for error tracking.
-
-Add your Sentry DSN to `.env` file.
-You can configure [Sentry for the browser](https://docs.sentry.io/platforms/javascript/guides/react/) in `sentry.browser.config.ts`.
-
-Upload of source maps to Sentry is handled by the [`sentryVitePlugin`](https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/vite/) in `vite.config.ts`.
-You have to configure `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` in the `.env.sentry-build-plugin` file with the values from your Sentry account.
-
-> \[!NOTE]
-> Sentry Error Tracking is **only activated in production** (`import.meta.env.PROD === true`)!
-
-**Testing Sentry** receiving Errors:
-
-1. Build & Start the app `pnpm build && pnpm preview`.
-2. open Testpage in browser: http://localhost:3000/sentry.
-3. check your [Sentry Dashboard](https://sentry.io) for new Errors.
+The site has its own error tracking, consent-based statistics and visit recordings. No other company's tracking runs on it. See [docs/observability.md](docs/observability.md).
 
 ## *AWS CDK Deployment*
 

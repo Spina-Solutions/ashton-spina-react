@@ -1,10 +1,22 @@
 import "dotenv/config";
 import { vikeHandler } from "./server/vike-handler";
 import { tsRestHandler } from "./server/ts-rest-handler";
+import { trackEventRouter } from "./server/analytics/track-event-route";
+import { consentTallyRouter } from "./server/analytics/consent-tally";
+import { clientErrorRouter } from "./server/errors/client-error-route";
+import { replayRouter } from "./server/replay/replay-route";
+import { recordingsRouter } from "./server/replay/recordings-route";
+import { mcpHandler } from "./server/mcp/mcp-route";
+import { reportError } from "./server/observability";
 import { Hono } from "hono";
 import { createHandler } from "@universal-middleware/hono";
 
 const app = new Hono();
+
+app.onError(async (err, c) => {
+  await reportError(err, { area: "hono", path: new URL(c.req.url).pathname });
+  return c.text("Something went wrong. Please try again.", 500);
+});
 
 /**
  * Browsers/extensions (e.g. React DevTools) may request source maps like `/installHook.js.map`
@@ -19,6 +31,15 @@ app.use("*", async (c, next) => {
   }
   await next();
 });
+
+// The site's own statistics, error reports and recordings (docs/observability.md)
+app.route("/api/track-event", trackEventRouter);
+app.route("/api/consent-tally", consentTallyRouter);
+app.route("/api/client-error", clientErrorRouter);
+app.route("/api/replay", replayRouter);
+// Reading them back needs the key
+app.route("/api/recordings", recordingsRouter);
+app.all("/api/mcp", mcpHandler);
 
 app.all("/api/*", createHandler(tsRestHandler)());
 

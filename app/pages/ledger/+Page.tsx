@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ComponentType, Dispatch, SetStateAction } from "react";
-import {
-  ASHTON_PERSONAL, ASSETS, BUSINESS, DEBTS, INCOME, IOUS, JOINT_EXPENSES,
-  MARIA_PERSONAL, PENSIONS, SCENARIOS, SETTINGS, TAX, deriveBiz, fx,
-} from "./data.js";
+import { INCOME, PROFILE, SCENARIOS, TAX, ashtonGrossSalary, deriveBiz, fx } from "./data.js";
 import { computeAshtonShare } from "./utils/computeAshtonShare.js";
 import type {
-  Asset, BizCost, Debt, Expense, Income, Iou, PensionAccount, Scenario, SplitMode, TaxRates,
+  Asset, BizCost, Debt, Expense, Income, Iou, PensionAccount, Profile, Scenario, SplitMode, TaxRates,
 } from "./data.js";
 import type { Derived, LedgerState } from "./state.js";
 import { useLedgerSync } from "./useLedgerSync.js";
+import { Unlock } from "./Unlock.js";
+import { restoreLedger } from "./utils/restoreLedger.js";
 import type { LedgerStatePayload } from "../../ts-rest/contract.js";
 import { Dashboard } from "./screens/Dashboard.js";
 import { Flow } from "./screens/Flow.js";
@@ -38,7 +37,9 @@ import type { SyncStatus } from "./useLedgerSync.js";
 
 function SyncBadge({ status, lastSaved, onRefresh }: { status: SyncStatus; lastSaved: string | null; onRefresh: () => void }) {
   const dot: Record<SyncStatus, { label: string; color: string }> = {
+    locked:  { label: "locked",    color: "var(--ink-3)" },
     loading: { label: "loading…",  color: "var(--ink-3)" },
+    offline: { label: "not connected, changes are not saved", color: "var(--crimson)" },
     idle:    { label: lastSaved ? `saved ${new Date(lastSaved).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "local only", color: "var(--ink-4)" },
     saving:  { label: "saving…",   color: "var(--ochre)" },
     saved:   { label: "saved",     color: "var(--moss)" },
@@ -69,16 +70,16 @@ function readLocal<T>(key: string, fallback: T): T {
 export default function LedgerPage() {
   const [route, setRoute] = useState<RouteId>(() => readLocal<RouteId>("ledger.route", "dashboard"));
   const [income, setIncome] = useState<Income>(INCOME);
-  const [joint, setJoint] = useState<Expense[]>(JOINT_EXPENSES);
-  const [ashtonP, setAshtonP] = useState<Expense[]>(ASHTON_PERSONAL);
-  const [mariaP, setMariaP] = useState<Expense[]>(MARIA_PERSONAL);
-  const [assets, setAssets] = useState<Asset[]>(ASSETS);
-  const [debts, setDebts] = useState<Debt[]>(DEBTS);
-  const [ious, setIous] = useState<Iou[]>(IOUS);
-  const [bizCosts, setBizCosts] = useState<BizCost[]>(BUSINESS.costs);
-  const [bizRevenue, setBizRevenue] = useState<number>(BUSINESS.monthlyRevenue);
-  const [splitMode, setSplitMode] = useState<SplitMode>(SETTINGS.splitMode);
-  const [customSplit, setCustomSplit] = useState<number>(SETTINGS.ashtonPortionCustom);
+  const [joint, setJoint] = useState<Expense[]>([]);
+  const [ashtonP, setAshtonP] = useState<Expense[]>([]);
+  const [mariaP, setMariaP] = useState<Expense[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [debts, setDebts] = useState<Debt[]>([]);
+  const [ious, setIous] = useState<Iou[]>([]);
+  const [bizCosts, setBizCosts] = useState<BizCost[]>([]);
+  const [bizRevenue, setBizRevenue] = useState<number>(0);
+  const [splitMode, setSplitMode] = useState<SplitMode>("net");
+  const [customSplit, setCustomSplit] = useState<number>(0.5);
   const [scenarios, setScenarios] = useState<Scenario[]>(SCENARIOS);
   const [tax, setTax] = useState<TaxRates>(TAX);
   const [dashView, setDashView] = useState<"joint" | "ashton" | "partner">(
@@ -87,7 +88,8 @@ export default function LedgerPage() {
   const [amtPeriod, setAmtPeriod] = useState<"monthly" | "annual">(
     () => readLocal<"monthly" | "annual">("ledger.amtPeriod", "monthly")
   );
-  const [pensions, setPensions] = useState<PensionAccount[]>(PENSIONS);
+  const [pensions, setPensions] = useState<PensionAccount[]>([]);
+  const [profile, setProfile] = useState<Profile>(PROFILE);
 
   useEffect(() => { if (typeof window !== "undefined") localStorage.setItem("ledger.route", route); }, [route]);
   useEffect(() => { if (typeof window !== "undefined") localStorage.setItem("ledger.dashView", dashView); }, [dashView]);
@@ -95,17 +97,17 @@ export default function LedgerPage() {
 
   // Serialisable payload — everything that lives in DynamoDB (UI prefs stay in localStorage)
   const syncPayload = useMemo<LedgerStatePayload>(() => ({
-    income: income as LedgerStatePayload["income"],
+    income: { ...income },
     joint, ashtonP, mariaP, assets, debts, ious,
     bizCosts, bizRevenue,
     splitMode, customSplit,
-    tax: tax as LedgerStatePayload["tax"],
-    scenarios, pensions,
-  }), [income, joint, ashtonP, mariaP, assets, debts, ious, bizCosts, bizRevenue, splitMode, customSplit, tax, scenarios, pensions]);
+    tax: { ...tax },
+    scenarios, pensions, profile,
+  }), [income, joint, ashtonP, mariaP, assets, debts, ious, bizCosts, bizRevenue, splitMode, customSplit, tax, scenarios, pensions, profile]);
 
   // Apply loaded state from DynamoDB
   const onLoad = useCallback((s: LedgerStatePayload) => {
-    setIncome(s.income as Income);
+    setIncome(s.income as unknown as Income);
     setJoint(s.joint as Expense[]);
     setAshtonP(s.ashtonP as Expense[]);
     setMariaP(s.mariaP as Expense[]);
@@ -116,21 +118,31 @@ export default function LedgerPage() {
     setBizRevenue(s.bizRevenue);
     setSplitMode(s.splitMode as SplitMode);
     if (typeof (s as Record<string, unknown>).customSplit === "number") setCustomSplit((s as Record<string, unknown>).customSplit as number);
-    setTax(s.tax as TaxRates);
+    setTax(s.tax as unknown as TaxRates);
     setScenarios((s.scenarios as Scenario[]).map(sc => {
       const raw = sc as unknown as Partial<Scenario>;
       return {
         ...sc,
-        bizRevenue: raw.bizRevenue ?? BUSINESS.monthlyRevenue,
-        bizCosts: raw.bizCosts ?? BUSINESS.costs.map(c => ({ label: c.label, amt: c.amt })),
+        bizRevenue: raw.bizRevenue ?? 0,
+        bizCosts: raw.bizCosts ?? [],
         scenarioSplitMode: raw.scenarioSplitMode ?? "fifty" as Scenario["scenarioSplitMode"],
         scenarioSplitCustom: raw.scenarioSplitCustom ?? 0.5,
       };
     }));
     if (s.pensions) setPensions(s.pensions as PensionAccount[]);
+    if (s.profile) setProfile(s.profile as Profile);
   }, []);
 
-  const { status: syncStatus, lastSaved, reload } = useLedgerSync(syncPayload, onLoad);
+  const { status: syncStatus, lastSaved, reload, unlock, refused } = useLedgerSync(syncPayload, onLoad);
+
+  const restore = (text: string): string => {
+    const result = restoreLedger(text, syncPayload);
+    if (!result.ok) return result.error;
+    onLoad(result.state);
+    return result.what === "everything"
+      ? "Everything in the file was restored."
+      : "Your saved figures stay. Birth years and the net worth history were added.";
+  };
 
   const state: LedgerState = {
     income, setIncome,
@@ -149,6 +161,7 @@ export default function LedgerPage() {
     dashView, setDashView: setDashView as Dispatch<SetStateAction<"joint" | "ashton" | "partner">>,
     amtPeriod, setAmtPeriod,
     pensions, setPensions,
+    profile, setProfile, restore,
   };
 
   const derived: Derived = useMemo(() => {
@@ -157,9 +170,7 @@ export default function LedgerPage() {
     const mPersonal = mariaP.reduce((s, x) => s + x.amt, 0);
     // Derive Ashton's income through the business model so business is the source of truth.
     // grossSalary is back-derived from the net salary input so Inputs edits flow through correctly.
-    const grossSalaryForDerived = tax.salaryTaxRate < 1
-      ? income.ashton.salary / (1 - tax.salaryTaxRate)
-      : income.ashton.salary;
+    const grossSalaryForDerived = ashtonGrossSalary(income, tax);
     const bLive = deriveBiz(
       { monthlyRevenue: bizRevenue, costs: bizCosts, grossSalary: grossSalaryForDerived, dividendMonthly: income.ashton.dividend },
       tax,
@@ -236,10 +247,17 @@ export default function LedgerPage() {
       bizCostTotal, bizNet: bizNetFinal,
       iouIncoming, iouOutgoing, iouNet,
     };
-  }, [income, joint, ashtonP, mariaP, assets, debts, ious, bizCosts, bizRevenue, splitMode, tax]);
+  }, [income, joint, ashtonP, mariaP, assets, debts, ious, bizCosts, bizRevenue, splitMode, customSplit, tax]);
 
   const currentRoute = ROUTES.find(r => r.id === route) || ROUTES[0];
   const Active = currentRoute.component;
+
+  if (syncStatus === "locked") {
+    return <div className="ledger-root"><Unlock refused={refused} onKey={unlock} /></div>;
+  }
+  if (syncStatus === "loading") {
+    return <div className="ledger-root"><p role="status" style={{ padding: 40 }}>Opening the ledger…</p></div>;
+  }
 
   const mult = amtPeriod === "annual" ? 12 : 1;
   const periodLabel = amtPeriod === "annual" ? "/yr" : "/mo";

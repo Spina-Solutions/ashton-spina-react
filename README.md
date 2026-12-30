@@ -33,7 +33,7 @@ Personal website and portfolio showcasing projects, travel photography, language
 - **Vitest** - Fast unit testing framework
 - **Prettier** - Code formatting
 - **ESBuild** - Fast JavaScript bundler
-- **Sentry** - Error tracking and monitoring
+- **Error tracking, statistics and recordings** - our own, see `app/docs/observability.md`
 - **npm-run-all** - Task orchestration
 
 ## 📁 Project Structure

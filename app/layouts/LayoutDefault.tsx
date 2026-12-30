@@ -1,4 +1,7 @@
 import "./tailwind.css";
+import { usePageContext } from "vike-react/usePageContext";
+import { CookieConsentBanner } from "../components/CookieConsentBanner.js";
+import { isPrivatePath } from "../utils/analytics/page-template.js";
 import { ThemeToggle } from "../components/ThemeToggle.js";
 import { Footer } from "../components/Footer.js";
 import { ModeToggle } from "../components/bento/ModeToggle.js";
@@ -25,6 +28,7 @@ const WORK_NAV: ExternalLink[] = [
 ];
 
 export default function LayoutDefault({ children }: { children: React.ReactNode }) {
+  const { urlPathname } = usePageContext();
   return (
     <div className={"font-display min-h-screen flex flex-col bg-paper text-ink dark:bg-paper-dark dark:text-gray-100 antialiased"}>
       <TopNav />
@@ -34,6 +38,7 @@ export default function LayoutDefault({ children }: { children: React.ReactNode 
         </div>
       </main>
       <Footer />
+      {isPrivatePath(urlPathname) ? null : <CookieConsentBanner />}
     </div>
   );
 }

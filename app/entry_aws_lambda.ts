@@ -13,7 +13,6 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { handle } from "hono/aws-lambda";
 import type { LambdaEvent, LambdaContext } from "hono/aws-lambda";
 import app from "./hono-entry"; // file is provided by hono
-import type { Handler, APIGatewayProxyResult } from "aws-lambda";
 
 type Bindings = {
   event: LambdaEvent;
@@ -30,6 +29,5 @@ lambdaApp.use(
 );
 
 lambdaApp.route("/", app!);
-const awsHandler = handle(lambdaApp);
 
-export const handler: Handler<LambdaEvent, APIGatewayProxyResult> = awsHandler;
+export const handler = handle(lambdaApp);

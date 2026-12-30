@@ -3,7 +3,7 @@ import techTacticsMark from "../../assets/logos/techtactics_mark.svg";
 import { Tile, TileLabel, ArrowIcon } from "../../components/bento/Tile.js";
 import { CONSULTING_ENQUIRY_HREF } from "../../content/consulting.js";
 import { contactLinks } from "../../content/links.js";
-import { trackEvent } from "../../utils/analytics.js";
+import { track } from "../../utils/analytics/track.js";
 
 export function ConsultingHero() {
   const linkedIn = contactLinks.find((l) => l.label === "LinkedIn");
@@ -25,7 +25,7 @@ export function ConsultingHero() {
           <div className={"mt-6 flex flex-wrap gap-2"}>
             <a
               href={CONSULTING_ENQUIRY_HREF}
-              onClick={() => trackEvent("consulting_enquiry_click", { location: "consulting_hero" })}
+              onClick={() => track("consulting_enquiry_click", { location: "consulting_hero" })}
               className={"inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 text-sm font-medium text-white hover:bg-coral-dark transition-colors"}
             >
               Work with me <span aria-hidden>→</span>
@@ -35,7 +35,7 @@ export function ConsultingHero() {
                 href={linkedIn.href}
                 target="_blank"
                 rel="noreferrer"
-                onClick={() => trackEvent("linkedin_click", { location: "consulting_hero" })}
+                onClick={() => track("linkedin_click", { location: "consulting_hero" })}
                 className={"inline-flex items-center rounded-full px-5 py-2.5 text-sm font-medium ring-1 ring-current/25 hover:bg-white/10 transition-colors"}
               >
                 LinkedIn

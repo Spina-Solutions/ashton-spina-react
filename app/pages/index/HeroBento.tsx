@@ -4,7 +4,7 @@ import { Tile, TileLabel, ArrowIcon } from "../../components/bento/Tile.js";
 import { ModeToggle } from "../../components/bento/ModeToggle.js";
 import { contactLinks, socialLinks } from "../../content/links.js";
 import { CONSULTING_ENQUIRY_HREF } from "../../content/consulting.js";
-import { trackEvent } from "../../utils/analytics.js";
+import { track } from "../../utils/analytics/track.js";
 import { VISITED_COUNTRIES } from "../../content/travel.js";
 import { useHelsinkiTime } from "../../hooks/useHelsinkiTime.js";
 import { spokenLanguages } from "../../content/spokenLanguages.js";
@@ -41,7 +41,7 @@ function NameTile({ isWorkMode }: { isWorkMode: boolean }) {
           {isWorkMode ? (
             <a
               href={CONSULTING_ENQUIRY_HREF}
-              onClick={() => trackEvent("consulting_enquiry_click", { location: "home_hero" })}
+              onClick={() => track("consulting_enquiry_click", { location: "home_hero" })}
               className={"inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2 text-sm font-medium text-white hover:bg-coral-dark transition-colors"}
             >
               Work with me <span aria-hidden>→</span>

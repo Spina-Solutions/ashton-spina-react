@@ -1,7 +1,8 @@
 import { Fragment, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { Bar, EditableCell, Folio, Panel, Segmented, Smallcaps, Stat, Who } from "../primitives.js";
-import { BUSINESS, CATEGORIES, deriveBiz, fmt, fx } from "../data.js";
+import { CATEGORIES, ashtonGrossSalary, deriveBiz, fmt, fx } from "../data.js";
+import { ProfilePanel } from "../ProfilePanel.js";
 import type { Derived, LedgerState } from "../state.js";
 import type { CategoryKey, Iou, IouEntry, SplitMode, Asset, AssetOwner, Debt } from "../data.js";
 
@@ -50,7 +51,7 @@ export function Inputs({ state, d }: { state: LedgerState; d: Derived }) {
           />
         </div>
 
-        {section === "income"   && <IncomeSection state={state} />}
+        {section === "income"   && <><IncomeSection state={state} /><ProfilePanel state={state} /></>}
         {section === "joint"    && <JointSection state={state} />}
         {section === "personal" && <PersonalSection state={state} />}
         {section === "business" && <BusinessSection state={state} />}
@@ -765,9 +766,10 @@ function TaxSection({ state }: { state: LedgerState }) {
   const { tax, setTax, bizRevenue, bizCosts, income } = state;
   const upd = (k: keyof typeof tax, v: number) => setTax(t => ({ ...t, [k]: Math.max(0, Math.min(0.95, v)) }));
 
+  const grossSalary = ashtonGrossSalary(income, tax);
   const biz = {
     monthlyRevenue: bizRevenue, costs: bizCosts,
-    grossSalary: BUSINESS.grossSalary, dividendMonthly: income.ashton.dividend
+    grossSalary, dividendMonthly: income.ashton.dividend
   };
   const b = deriveBiz(biz, tax);
   const mGross = income.partner.gross || income.partner.total;
@@ -787,9 +789,9 @@ function TaxSection({ state }: { state: LedgerState }) {
           </thead>
           <tbody>
             <TaxRow k="salaryTaxRate" label="Salary tax (withholding)"
-              desc={`Paid by the Oy on Ashton's €${BUSINESS.grossSalary.toLocaleString()} gross salary. Goes directly to state — never enters Ashton's pocket.`}
+              desc={`Paid by the Oy on Ashton's €${Math.round(grossSalary).toLocaleString()} gross salary. Goes directly to state — never enters Ashton's pocket.`}
               derived={`−€${Math.round(b.salaryTax).toLocaleString()} of gross · net €${Math.round(b.netSalary).toLocaleString()}`}
-              rate={tax.salaryTaxRate} gross={BUSINESS.grossSalary} onRate={v => upd("salaryTaxRate", v)} />
+              rate={tax.salaryTaxRate} gross={grossSalary} onRate={v => upd("salaryTaxRate", v)} />
             <TaxRow k="corpTaxRate" label="Corporate tax"
               desc={`Applied to the Oy's pre-tax profit (revenue − costs − gross salary). Finnish default 20%.`}
               derived={`−€${Math.round(b.corpTax).toLocaleString()} of €${Math.round(b.preTaxProfit).toLocaleString()} profit · after-tax €${Math.round(b.afterCorp).toLocaleString()}`}

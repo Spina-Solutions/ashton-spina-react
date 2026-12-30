@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bar, Folio, LedgerModal, Panel, Segmented, Smallcaps, Stat } from "../primitives.js";
 import { DepletionChart } from "../charts.js";
-import { BUSINESS, deriveBiz } from "../data.js";
+import { deriveBiz } from "../data.js";
 import type { Derived, LedgerState } from "../state.js";
 import type { Scenario, ScenarioExpense, SplitMode } from "../data.js";
 
@@ -14,8 +14,8 @@ function normalizeScenario(s: Scenario): Scenario {
   const raw = s as unknown as Partial<Scenario>;
   return {
     ...s,
-    bizRevenue: raw.bizRevenue ?? BUSINESS.monthlyRevenue,
-    bizCosts: raw.bizCosts ?? BUSINESS.costs.map(c => ({ label: c.label, amt: c.amt })),
+    bizRevenue: raw.bizRevenue ?? 0,
+    bizCosts: raw.bizCosts ?? [],
     scenarioSplitMode: raw.scenarioSplitMode ?? "fifty",
     scenarioSplitCustom: raw.scenarioSplitCustom ?? 0.5,
   };

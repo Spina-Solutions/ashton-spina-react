@@ -21,7 +21,7 @@ This is a personal website for Ashton Spina built with modern web technologies. 
 - **API**: TS-REST (type-safe REST APIs)
 - **Infrastructure**: AWS CDK (Lambda@Edge, CloudFront, S3, Route53)
 - **Testing**: Vitest
-- **Monitoring**: Sentry
+- **Monitoring**: our own (`app/docs/observability.md`)
 
 ### Directory Structure Pattern
 ```

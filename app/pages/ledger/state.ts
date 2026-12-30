@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type {
-  Asset, BizCost, Debt, Expense, Income, Iou, PensionAccount, Scenario, SplitMode, TaxRates
+  Asset, BizCost, Debt, Expense, Income, Iou, PensionAccount, Profile, Scenario, SplitMode, TaxRates
 } from "./data.js";
 
 export interface LedgerState {
@@ -36,6 +36,10 @@ export interface LedgerState {
   setAmtPeriod: Dispatch<SetStateAction<"monthly" | "annual">>;
   pensions: PensionAccount[];
   setPensions: Dispatch<SetStateAction<PensionAccount[]>>;
+  profile: Profile;
+  setProfile: Dispatch<SetStateAction<Profile>>;
+  /** Loads a restore file and returns what happened, in words. */
+  restore: (text: string) => string;
 }
 
 export interface Derived {

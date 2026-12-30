@@ -7,6 +7,7 @@ import portraitUrl from "../assets/ashton_profile_still.jpg";
 import { SITE_NAME, PAGE_NAMES, canonicalUrl } from "../content/site.js";
 import { buildStructuredData, serializeJsonLd } from "../utils/structuredData.js";
 import { ogImage } from "../content/ogImages.js";
+import { isPrivatePath } from "../utils/analytics/page-template.js";
 import type { Article } from "../content/media.js";
 
 
@@ -16,8 +17,8 @@ export default function HeadDefault() {
   const { pathname, search } = pageContext.urlParsed;
   const isWorkMode = search.mode === "work";
   const article = (pageContext.data as { article?: Article } | undefined)?.article;
-  // Error pages and the private ledger stay out of search indexes
-  const noIndex = Boolean(pageContext.is404 || pageContext.errorWhileRendering) || pathname.startsWith("/ledger");
+  // Error pages and the private pages stay out of search indexes
+  const noIndex = Boolean(pageContext.is404 || pageContext.errorWhileRendering) || isPrivatePath(pathname);
   const canonical = canonicalUrl(pathname, search);
 
   const structuredData = buildStructuredData({
@@ -67,25 +68,6 @@ export default function HeadDefault() {
       {noIndex ? null : (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       )}
-
-      <script
-        async
-        src={`https://www.googletagmanager.com/gtag/js?id=${import.meta.env.PUBLIC_ENV__GOOGLE_ANALYTICS}`}
-      ></script>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-
-          gtag('config', '${import.meta.env.PUBLIC_ENV__GOOGLE_ANALYTICS}');`,
-        }}
-      ></script>
-      <script
-        async
-        src="https://analytics.ahrefs.com/analytics.js"
-        data-key="7ZS+wdwfaGmBFVx/JZtmLg"
-      />
     </>
   );
 }

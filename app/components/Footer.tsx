@@ -1,6 +1,7 @@
 import { EMAIL, contactLinks, partnerLinks } from "../content/links.js";
 import { featuredProjects } from "../content/projects.js";
 import type { ExternalLink } from "../content/links.js";
+import { openConsentBanner } from "../utils/consent/consent.js";
 
 const SITE_LINKS: ExternalLink[] = [
   { label: "Consulting", href: "/consulting" },
@@ -37,8 +38,14 @@ export function Footer() {
             <FooterColumn title="Partners" links={partnerLinks} />
           </div>
         </div>
-        <div className="mt-10 flex flex-col sm:flex-row justify-between gap-2 text-xs opacity-50">
+        <div className="mt-10 flex flex-col sm:flex-row justify-between gap-2 text-xs opacity-60">
           <span>© {new Date().getFullYear()} Ashton Spina</span>
+          <span className="flex gap-4">
+            <a href="/privacy" className="hover:text-coral transition-colors">Privacy</a>
+            <button type="button" onClick={openConsentBanner} className="cursor-pointer hover:text-coral transition-colors">
+              Cookie settings
+            </button>
+          </span>
           <span>Helsinki · Built with React, Vike and Tailwind</span>
         </div>
       </div>

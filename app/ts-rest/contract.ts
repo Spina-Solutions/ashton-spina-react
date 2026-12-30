@@ -18,6 +18,7 @@ const LedgerStateSchema = z.object({
   tax: z.record(z.number()),
   scenarios: z.array(z.unknown()),
   pensions: z.array(z.unknown()).optional(),
+  profile: z.unknown().optional(),
 }).passthrough();
 
 export type LedgerStatePayload = z.infer<typeof LedgerStateSchema>;
@@ -48,13 +49,14 @@ export const contract = c.router(
       summary: "Create a Todo",
     },
 
-    // Ledger API — save/load the full ledger state for a user
+    // Ledger API: save and load the full ledger state. Both need the ledger key.
     getLedgerState: {
       method: "GET",
       path: "/ledger/state",
-      query: z.object({ userId: z.string().default("ashton") }),
+      headers: z.object({ authorization: z.string().optional() }),
       responses: {
         200: c.type<{ state: LedgerStatePayload | null; updatedAt: string | null }>(),
+        401: c.type<{ error: string }>(),
         500: c.type<{ error: string }>(),
       },
       summary: "Get saved ledger state",
@@ -62,11 +64,12 @@ export const contract = c.router(
     saveLedgerState: {
       method: "PUT",
       path: "/ledger/state",
-      query: z.object({ userId: z.string().default("ashton") }),
+      headers: z.object({ authorization: z.string().optional() }),
       body: LedgerStateSchema,
       responses: {
         200: c.type<{ ok: boolean; updatedAt: string }>(),
         400: c.type<{ error: string }>(),
+        401: c.type<{ error: string }>(),
         500: c.type<{ error: string }>(),
       },
       summary: "Save ledger state",

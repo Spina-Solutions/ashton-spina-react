@@ -3,6 +3,7 @@
 User-agent: *
 Allow: /
 Disallow: /ledger
+Disallow: /recordings
 
 # AI assistants and answer engines are welcome; see /llms.txt for a summary
 User-agent: GPTBot
@@ -11,5 +12,6 @@ User-agent: PerplexityBot
 User-agent: Google-Extended
 Allow: /
 Disallow: /ledger
+Disallow: /recordings
 
 Sitemap: https://www.ashtonspina.com/sitemap.xml

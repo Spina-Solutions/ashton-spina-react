@@ -21,6 +21,7 @@ export const PAGE_NAMES: Record<string, string> = {
   "/media": "Writing",
   "/archive": "Archive",
   "/recommendations": "Worth the trip",
+  "/privacy": "Privacy",
 };
 
 export const SEO = {

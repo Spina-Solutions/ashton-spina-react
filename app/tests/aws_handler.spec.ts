@@ -35,7 +35,7 @@ describe("AWSHandler", () => {
   it("should request a page from the AWS handler", async () => {
     const cdkOutPath = path.join(process.cwd(), "cdk.out");
     const templateFilePath = readdirSync(cdkOutPath).find(
-      (file) => file.startsWith("VikeStack-") && file.endsWith(".template.json"),
+      (file) => /^VikeStack-(?!Cert-|Logs-).*\.template\.json$/.test(file),
     );
     const templateFullPath = path.join(cdkOutPath, templateFilePath!);
     expect(existsSync(templateFullPath)).toBe(true);
@@ -86,7 +86,7 @@ describe("AWSHandler", () => {
     const response = await handler(event, {});
     expect(response.statusCode).toBe(200);
     const body = response.isBase64Encoded ? Buffer.from(response.body, "base64").toString("utf8") : response.body;
-    expect(body).toContain("My Vike App");
+    expect(body).toContain("Ashton Spina");
   });
 });
 

@@ -2,14 +2,14 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Folio, Panel, Segmented, Smallcaps, Stat, Who } from "../primitives.js";
 import { AreaChart, Donut } from "../charts.js";
-import { CATEGORIES, NET_WORTH_HISTORY, deriveBiz, fmt, fx } from "../data.js";
+import { CATEGORIES, deriveBiz, fmt, fx } from "../data.js";
 import type { Asset } from "../data.js";
 import type { Derived, LedgerState } from "../state.js";
 
 export function Dashboard({ state, d }: { state: LedgerState; d: Derived }) {
   const { dashView, setDashView } = state;
-  const vals = NET_WORTH_HISTORY.map(h => h.v);
-  const mom = ((vals[vals.length - 1] - vals[vals.length - 2]) / vals[vals.length - 2]) * 100;
+  const vals = state.profile.netWorthHistory.map(h => h.v);
+  const mom = vals.length < 2 ? 0 : ((vals[vals.length - 1] - vals[vals.length - 2]) / vals[vals.length - 2]) * 100;
 
   // Joint pot uses ALL accessible assets (liquid + brokerage + business), not just cash.
   // This matches what Ashton's individual view does (liquidA + businessAssets).
@@ -24,7 +24,7 @@ export function Dashboard({ state, d }: { state: LedgerState; d: Derived }) {
       netSub: `€${Math.round(d.totalAssets).toLocaleString()} assets · €${Math.round(d.externalDebt).toLocaleString()} debt · €${Math.round(d.iouNet).toLocaleString()} IOU`,
       saving: d.hhSaving * mult,
       savingLabel: "Household saving",
-      savingSub: `${Math.round(d.hhSaving / d.hhIncome * 100)}% of €${Math.round(d.hhIncome * mult).toLocaleString()}${periodLabel} combined income`,
+      savingSub: `${Math.round(d.hhSaving / (d.hhIncome || 1) * 100)}% of €${Math.round(d.hhIncome * mult).toLocaleString()}${periodLabel} combined income`,
       runwayPot: d.totalAssets,
       runwayBurn: d.hhBurn,
     },
@@ -103,9 +103,9 @@ export function Dashboard({ state, d }: { state: LedgerState; d: Derived }) {
         </div>
 
         {/* Net worth chart — at bottom */}
-        <Panel title="Net worth, 12 months" meta={`current €${Math.round(d.netWorth).toLocaleString()} · MoM ${mom >= 0 ? "+" : "−"}${Math.abs(mom).toFixed(1)}%`}>
-          <AreaChart data={NET_WORTH_HISTORY} style="engraved" height={240} />
-        </Panel>
+        {vals.length > 1 && <Panel title="Net worth, 12 months" meta={`current €${Math.round(d.netWorth).toLocaleString()} · MoM ${mom >= 0 ? "+" : "−"}${Math.abs(mom).toFixed(1)}%`}>
+          <AreaChart data={state.profile.netWorthHistory} style="engraved" height={240} />
+        </Panel>}
       </div>
     </>
   );
